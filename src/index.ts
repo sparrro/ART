@@ -397,6 +397,7 @@ client.on("interactionCreate", async (interaction) => {
 
                 //start current work area
                 const averageScoreResult = await dbGetAverage();
+                //ger [{ verbalScore: number | null etc }] eller []
                 if (!averageScoreResult.data) {
                     console.log("Failed to retrieve average scores");
                     await interaction.message.edit({
@@ -405,9 +406,15 @@ client.on("interactionCreate", async (interaction) => {
                     });
                 } else {
                     const averages = averageScoreResult.data as averagesType[];
+                    const userScores = result.data as resultDataType
                     if (averages[0]) {
                         await interaction.message.edit({
-                            content: "", //tell the user's score compared to the average
+                            content: "Thank you for taking my test\n" +
+                            "Here's how you did compared to the average:\n" +
+                            (averages[0].verbalScore && userScores.verbalScore ? `Verbal reasoning: ${userScores.verbalScore}; average ${averages[0].verbalScore}\n` : "") + 
+                            (averages[0].numericalScore && userScores.numericalScore ? `Numerical reasoning: ${userScores.numericalScore}; average ${averages[0].numericalScore}\n` : "") +
+                            (averages[0].abstractScore && userScores.abstractScore ? `Abstract reasoning: ${userScores.abstractScore}; average ${averages[0].abstractScore}\n` : "") +
+                            (averages[0].generalKnowledge && userScores.generalKnowledge ? `Historical knowledge: ${userScores.generalKnowledge}; average ${averages[0].generalKnowledge}` : ""),
                             components: []
                         });
                     } else {
