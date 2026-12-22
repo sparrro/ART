@@ -287,6 +287,38 @@ client.on("interactionCreate", async (interaction) => {
                 return;
             };
             await dbDataAdd(backGroundProgress);
+
+            //start
+            const averageScoreResult = await dbGetAverage();
+
+            if (!averageScoreResult.data) {
+                console.log("Failed to retrieve average scores");
+                await interaction.message.edit({
+                    content: "Thank you for taking my test",
+                    components: []
+                });
+            } else {
+                const averages = averageScoreResult.data as averagesType[];
+                const userScores = result.data as resultDataType;
+                if (averages[0]) {
+                    await interaction.message.edit({
+                        content: "Thank you for taking my test\n" +
+                        "Here're your scores compared to the average:\n" + //byt "here's how you did" mot "here're your scores" i de andra testerna?
+                        ((typeof averages[0].verbalScore == "number") && (typeof userScores.verbalScore == "number") ? `Verbal reasoning score: ${userScores.verbalScore} while the average score is ${Math.floor(averages[0].verbalScore)}\n` : "") + 
+                        ((typeof averages[0].numericalScore == "number") && (typeof userScores.numericalScore == "number") ? `Numerical reasoning score: ${userScores.numericalScore} while the average score is ${Math.floor(averages[0].numericalScore)}\n` : "") +
+                        ((typeof averages[0].abstractScore == "number") && (typeof userScores.abstractScore == "number") ? `Abstract reasoning score: ${userScores.abstractScore} while the average score is ${Math.floor(averages[0].abstractScore)}\n` : "") +
+                        ((typeof averages[0].generalKnowledge == "number") && (typeof userScores.generalKnowledge == "number") ? `Historical knowledge score: ${userScores.generalKnowledge} while the average score is ${Math.floor(averages[0].generalKnowledge)}` : ""),
+                        components: []
+                    });
+                } else {
+                    await interaction.message.edit({
+                        content: "Thank you for taking my test",
+                        components: []
+                    });
+                }
+            }
+            //end
+
             if (result.data.verbalScore && result.data.numericalScore && result.data.abstractScore && result.data.generalKnowledge && result.data.hdi) {
                 await client.guilds.fetch();
                 const server = client.guilds.cache.get(SERVER_ID!);
@@ -295,10 +327,6 @@ client.on("interactionCreate", async (interaction) => {
                     if (!member.roles.cache.has(TEST_TAKER_ID!)) await member.roles.add(TEST_TAKER_ID!);
                 };
             };
-            await interaction.message.edit({
-                content: "Thank you for taking my test",
-                components: []
-            });
             clearStates(interaction.user.id);
         };
         return;
@@ -406,15 +434,15 @@ client.on("interactionCreate", async (interaction) => {
                     });
                 } else {
                     const averages = averageScoreResult.data as averagesType[];
-                    const userScores = result.data as resultDataType
+                    const userScores = result.data as resultDataType;
                     if (averages[0]) {
                         await interaction.message.edit({
                             content: "Thank you for taking my test\n" +
-                            "Here's how you did compared to the average:\n" +
-                            (averages[0].verbalScore && userScores.verbalScore ? `Verbal reasoning: ${userScores.verbalScore}; average ${averages[0].verbalScore}\n` : "") + 
-                            (averages[0].numericalScore && userScores.numericalScore ? `Numerical reasoning: ${userScores.numericalScore}; average ${averages[0].numericalScore}\n` : "") +
-                            (averages[0].abstractScore && userScores.abstractScore ? `Abstract reasoning: ${userScores.abstractScore}; average ${averages[0].abstractScore}\n` : "") +
-                            (averages[0].generalKnowledge && userScores.generalKnowledge ? `Historical knowledge: ${userScores.generalKnowledge}; average ${averages[0].generalKnowledge}` : ""),
+                            "Here's how you did compared to the average:\n" + //byt "here's how you did" mot "here're your scores" i de andra testerna?
+                            ((typeof averages[0].verbalScore == "number") && (typeof userScores.verbalScore == "number") ? `Verbal reasoning score: ${userScores.verbalScore} while the average score is ${Math.floor(averages[0].verbalScore)}\n` : "") + 
+                            ((typeof averages[0].numericalScore == "number") && (typeof userScores.numericalScore == "number") ? `Numerical reasoning score: ${userScores.numericalScore} while the average score is ${Math.floor(averages[0].numericalScore)}\n` : "") +
+                            ((typeof averages[0].abstractScore == "number") && (typeof userScores.abstractScore == "number") ? `Abstract reasoning score: ${userScores.abstractScore} while the average score is ${Math.floor(averages[0].abstractScore)}\n` : "") +
+                            ((typeof averages[0].generalKnowledge == "number") && (typeof userScores.generalKnowledge == "number") ? `Historical knowledge score: ${userScores.generalKnowledge} while the average score is ${Math.floor(averages[0].generalKnowledge)}` : ""),
                             components: []
                         });
                     } else {
@@ -612,7 +640,7 @@ client.on("interactionCreate", async (interaction) => {
 
         const firstQ = qCopy[0];
         const content = `Question 1/20\n\n${firstQ.question}\nA) ${firstQ.options[0].answer}\nB) ${firstQ.options[1].answer}\nC) ${firstQ.options[2].answer}\nD) ${firstQ.options[3].answer}\nE) ${firstQ.options[4].answer}\n\u200B`
-        qCopy.shift();
+        
         personalisedQuestionsState.set(interaction.user.id, qCopy);
         testProgressState.set(interaction.user.id, {});
         backgroundProgressState.set(interaction.user.id, {
@@ -669,7 +697,7 @@ client.on("interactionCreate", async (interaction) => {
 
         const firstQ = qCopy[0];
         const content = `Question 1/20\n\n${firstQ.question}\nA) ${firstQ.options[0].answer}\nB) ${firstQ.options[1].answer}\nC) ${firstQ.options[2].answer}\nD) ${firstQ.options[3].answer}\nE) ${firstQ.options[4].answer}\n\u200B`
-        qCopy.shift();
+        
         personalisedQuestionsState.set(interaction.user.id, qCopy);
         testProgressState.set(interaction.user.id, {});
         backgroundProgressState.set(interaction.user.id, {
@@ -726,7 +754,7 @@ client.on("interactionCreate", async (interaction) => {
 
         const firstQ = qCopy[0];
         const content = `Question 1/20\n\n${firstQ.question}\nA) ${firstQ.options[0].answer}\nB) ${firstQ.options[1].answer}\nC) ${firstQ.options[2].answer}\nD) ${firstQ.options[3].answer}\nE) ${firstQ.options[4].answer}\n\u200B`
-        qCopy.shift();
+        
         personalisedQuestionsState.set(interaction.user.id, qCopy);
         testProgressState.set(interaction.user.id, {});
         backgroundProgressState.set(interaction.user.id, {
@@ -783,7 +811,7 @@ client.on("interactionCreate", async (interaction) => {
 
         const firstQ = qCopy[0];
         const content = `Question 1/20\n\n${firstQ.question}\nA) ${firstQ.options[0].answer}\nB) ${firstQ.options[1].answer}\nC) ${firstQ.options[2].answer}\nD) ${firstQ.options[3].answer}\nE) ${firstQ.options[4].answer}\n\u200B`
-        qCopy.shift();
+        
         personalisedQuestionsState.set(interaction.user.id, qCopy);
         testProgressState.set(interaction.user.id, {});
         backgroundProgressState.set(interaction.user.id, {
