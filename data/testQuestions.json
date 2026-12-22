@@ -1930,7 +1930,7 @@
         ]
     },
     {
-        "category": "V",
+        "category": "G",
         "difficulty": "_1",
         "question": "Which of these is a vowel?",
         "options": [
@@ -1953,7 +1953,7 @@
         ]
     },
     {
-        "category": "V",
+        "category": "A",
         "difficulty": "_2",
         "question": "What is the opposite of hot?",
         "options": [
@@ -1977,7 +1977,7 @@
         ]
     },
     {
-        "category": "V",
+        "category": "N",
         "difficulty": "_3",
         "question": "Which sentence is an example of the passive voice?",
         "options": [
